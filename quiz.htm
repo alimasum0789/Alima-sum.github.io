@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Perangkat Jaringan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+            position: relative;
+        }
+        .quiz-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .quiz-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .question-box {
+            background-color: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 1rem;
+        }
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        .options-grid {
+            display: grid;
+            gap: 0.75rem;
+        }
+        .option-button {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.5rem;
+            border-radius: 0.75rem;
+            background-color: #f1f5f9;
+            color: #1f2937;
+            transition: all 0.2s;
+        }
+        .option-button:hover {
+            background-color: #e2e8f0;
+        }
+        .option-button.correct {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .option-button.wrong {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        .nav-buttons button {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: background-color 0.2s;
+        }
+        .nav-buttons button.primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .nav-buttons button.primary:hover {
+            background-color: #2563eb;
+        }
+        #result-section {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        #result-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        #result-section p {
+            font-size: 1.25rem;
+            color: #4b5563;
+            margin-top: 1rem;
+        }
+        #retry-button {
+            margin-top: 1.5rem;
+            background-color: #4ade80;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            transition: background-color 0.2s;
+        }
+        #retry-button:hover {
+            background-color: #22c55e;
+        }
+        #login-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            text-align: center;
+        }
+        #login-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        #login-section p {
+            font-size: 1rem;
+            color: #4b5563;
+        }
+        #login-form input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #d1d5db;
+            margin-top: 0.5rem;
+        }
+        #login-form button {
+            width: 100%;
+            padding: 1rem;
+            background-color: #3b82f6;
+            color: white;
+            font-weight: 600;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+            transition: background-color 0.2s;
+        }
+        #login-form button:hover {
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-section">
+        <h1>Selamat Datang di Kuis!</h1>
+        <p>Silakan masukkan nama Anda untuk memulai kuis.</p>
+        <form id="login-form">
+            <input type="text" id="name-input" placeholder="Nama Anda" class="w-full" required>
+            <button type="submit">Mulai Kuis</button>
+        </form>
+    </div>
+
+    <div id="quiz-section" class="hidden">
+        <div class="quiz-content">
+            <h2 class="quiz-title">Kuis Perangkat Jaringan</h2>
+            <div id="question-box" class="question-box">
+                <p id="question-text" class="question-text"></p>
+                <div id="options-container" class="options-grid"></div>
+                <div id="essay-container" class="hidden">
+                    <textarea id="essay-answer" rows="5" placeholder="Tulis jawaban Anda di sini..." class="w-full mt-2 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button id="prev-button" class="primary hidden">Sebelumnya</button>
+                <button id="next-button" class="primary">Berikutnya</button>
+            </div>
+            <div id="message-box" class="hidden mt-4 p-4 rounded-lg text-center" style="background-color: #fff3cd; color: #856404;"></div>
+        </div>
+    </div>
+
+    <div id="result-section" class="hidden">
+        <div class="p-6">
+            <h2 class="text-3xl font-bold">Hasil Kuis</h2>
+            <p id="final-score" class="text-xl mt-4"></p>
+            <p id="essay-review" class="mt-4 text-left hidden"></p>
+            <button id="retry-button">Ulangi Kuis</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const loginSection = document.getElementById('login-section');
+        const quizSection = document.getElementById('quiz-section');
+        const resultSection = document.getElementById('result-section');
+        const loginForm = document.getElementById('login-form');
+        const nameInput = document.getElementById('name-input');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const essayContainer = document.getElementById('essay-container');
+        const essayAnswerTextarea = document.getElementById('essay-answer');
+        const nextButton = document.getElementById('next-button');
+        const prevButton = document.getElementById('prev-button');
+        const finalScoreText = document.getElementById('final-score');
+        const essayReviewText = document.getElementById('essay-review');
+        const retryButton = document.getElementById('retry-button');
+        const messageBox = document.getElementById('message-box');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let userName = '';
+
+        const questions = [
+            // Pilihan Ganda (20 soal)
+            { type: 'mcq', question: "Protokol apa yang digunakan untuk mengamankan komunikasi jarak jauh ke router MikroTik?", options: ["Telnet", "SSH", "FTP", "HTTP"], answer: "SSH" },
+            { type: 'mcq', question: "Apa fungsi utama dari DHCP Server?", options: ["Membagikan alamat IP secara otomatis", "Mengubah alamat IP private menjadi public", "Memblokir situs web", "Mengatur antrian bandwidth"], answer: "Membagikan alamat IP secara otomatis" },
+            { type: 'mcq', question: "Router MikroTik menggunakan sistem operasi apa?", options: ["Windows", "Linux", "RouterOS", "Android"], answer: "RouterOS" },
+            { type: 'mcq', question: "Dalam jaringan, apa singkatan dari NAT?", options: ["Network Access Table", "Node Address Translation", "Network Address Translation", "Network Administration Tools"], answer: "Network Address Translation" },
+            { type: 'mcq', question: "Alamat IP mana yang merupakan IP private?", options: ["192.168.1.1", "203.0.113.1", "8.8.8.8", "1.1.1.1"], answer: "192.168.1.1" },
+            { type: 'mcq', question: "Perangkat apa yang digunakan untuk menghubungkan jaringan yang berbeda?", options: ["Hub", "Switch", "Repeater", "Router"], answer: "Router" },
+            { type: 'mcq', question: "Apa yang membedakan Web 2.0 dari Web 1.0?", options: ["Kecepatan internet", "Konten statis", "Interaksi pengguna dan konten dinamis", "Penggunaan kabel"], answer: "Interaksi pengguna dan konten dinamis" },
+            { type: 'mcq', question: "Jumlah bit yang digunakan oleh IPv6 adalah...", options: ["32 bit", "64 bit", "128 bit", "256 bit"], answer: "128 bit" },
+            { type: 'mcq', question: "Apa kegunaan utama dari 'firewall'?", options: ["Mengatur kecepatan bandwidth", "Mencegah akses tidak sah ke jaringan", "Membagi sinyal Wi-Fi", "Memperluas jangkauan jaringan"], answer: "Mencegah akses tidak sah ke jaringan" },
+            { type: 'mcq', question: "Fitur 'Simple Queue' pada MikroTik digunakan untuk...", options: ["Mengatur prioritas paket", "Membatasi bandwidth per pengguna", "Membuat hotspot", "Mengatur routing statis"], answer: "Membatasi bandwidth per pengguna" },
+            { type: 'mcq', question: "Apa nama perangkat keras MikroTik yang serbaguna?", options: ["RouterOS", "SwitchBoard", "RouterBoard", "Wireless Board"], answer: "RouterBoard" },
+            { type: 'mcq', question: "Sinyal nirkabel dapat mengalami gangguan karena...", options: ["Hujan", "Tembok tebal", "Interferensi", "Semua jawaban benar"], answer: "Semua jawaban benar" },
+            { type: 'mcq', question: "Apa fungsi 'Traceroute'?", options: ["Melacak posisi fisik router", "Mendeteksi jalur paket data ke tujuan", "Mengukur kecepatan internet", "Membuat koneksi VPN"], answer: "Mendeteksi jalur paket data ke tujuan" },
+            { type: 'mcq', question: "Pada MikroTik, 'mangle' digunakan untuk...", options: ["Menandai paket data", "Mengenkripsi data", "Mengubah alamat IP", "Membatalkan koneksi"], answer: "Menandai paket data" },
+            { type: 'mcq', question: "Perkembangan jaringan 5G berfokus pada...", options: ["Kecepatan, latensi rendah, dan kapasitas besar", "Biaya murah dan jangkauan luas", "Penggunaan kabel fiber optic", "Semua jawaban salah"], answer: "Kecepatan, latensi rendah, dan kapasitas besar" },
+            { type: 'mcq', question: "Dalam jaringan kabel, konektor RJ-45 digunakan untuk kabel...", options: ["Coaxial", "Fiber optic", "Twisted pair", "USB"], answer: "Twisted pair" },
+            { type: 'mcq', question: "Apa itu IoT?", options: ["Internet of Things", "Integrated Online Technology", "Internal Operating Tools", "Internet Over Time"], answer: "Internet of Things" },
+            { type: 'mcq', question: "MikroTik 'Hotspot' digunakan untuk...", options: ["Membagikan koneksi Wi-Fi dengan autentikasi", "Menjalankan server web", "Meningkatkan sinyal jaringan", "Mengatur firewall"], answer: "Membagikan koneksi Wi-Fi dengan autentikasi" },
+            { type: 'mcq', question: "Apa peran utama dari 'bridge' di MikroTik?", options: ["Menghubungkan dua antarmuka sebagai satu segmen LAN", "Membuat VPN", "Membatasi bandwidth", "Melakukan NAT"], answer: "Menghubungkan dua antarmuka sebagai satu segmen LAN" },
+            { type: 'mcq', question: "Manakah yang merupakan port default untuk HTTP?", options: ["80", "21", "22", "443"], answer: "80" },
+            
+            // Benar/Salah (5 soal)
+            { type: 'true_false', question: "Switch bekerja pada Layer 3 (Network Layer) model OSI.", answer: false },
+            { type: 'true_false', question: "IPv6 dikembangkan untuk mengatasi kelangkaan alamat IP.", answer: true },
+            { type: 'true_false', question: "NAT hanya dapat dilakukan di router.", answer: true },
+            { type: 'true_false', question: "Firewall di MikroTik bisa memblokir berdasarkan alamat IP sumber.", answer: true },
+            { type: 'true_false', question: "Penggunaan 'bridge' di MikroTik meningkatkan keamanan jaringan.", answer: false },
+
+            // Esai (5 soal)
+            { type: 'essay', question: "Jelaskan secara singkat perbedaan antara Hub dan Switch!" },
+            { type: 'essay', question: "Mengapa teknologi 5G dianggap sebagai revolusi dalam jaringan seluler?" },
+            { type: 'essay', question: "Sebutkan minimal 3 fitur yang ada di RouterOS MikroTik!" },
+            { type: 'essay', question: "Apa manfaat utama dari penggunaan IP private dan NAT?" },
+            { type: 'essay', question: "Bagaimana cara kerja 'firewall' secara umum dalam melindungi jaringan?" },
+        ];
+
+        // Fungsi untuk menampilkan pesan temporer
+        function showMessage(msg, type = 'info') {
+            let bgColor = '#fff3cd';
+            let textColor = '#856404';
+            if (type === 'error') {
+                bgColor = '#f8d7da';
+                textColor = '#721c24';
+            }
+            messageBox.style.backgroundColor = bgColor;
+            messageBox.style.color = textColor;
+            messageBox.textContent = msg;
+            messageBox.classList.remove('hidden');
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Fungsi untuk menampilkan pertanyaan
+        function showQuestion() {
+            const q = questions[currentQuestionIndex];
+            questionText.textContent = `Soal ${currentQuestionIndex + 1} dari ${questions.length}: ${q.question}`;
+            optionsContainer.innerHTML = '';
+            essayContainer.classList.add('hidden');
+            optionsContainer.classList.remove('hidden');
+
+            if (q.type === 'mcq') {
+                q.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('option-button');
+                    button.onclick = () => selectOption(option);
+                    optionsContainer.appendChild(button);
+                });
+            } else if (q.type === 'true_false') {
+                ['Benar', 'Salah'].forEach(option => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('option-button');
+                    button.onclick = () => selectOption(option === 'Benar');
+                    optionsContainer.appendChild(button);
+                });
+            } else if (q.type === 'essay') {
+                optionsContainer.classList.add('hidden');
+                essayContainer.classList.remove('hidden');
+                essayAnswerTextarea.value = userAnswers[currentQuestionIndex] || '';
+            }
+
+            // Atur visibility tombol navigasi
+            prevButton.classList.toggle('hidden', currentQuestionIndex === 0);
+            nextButton.textContent = currentQuestionIndex === questions.length - 1 ? 'Selesai' : 'Berikutnya';
+        }
+
+        // Fungsi untuk memilih jawaban pilihan ganda/benar-salah
+        function selectOption(selectedAnswer) {
+            const q = questions[currentQuestionIndex];
+            userAnswers[currentQuestionIndex] = selectedAnswer;
+
+            // Jika jawaban benar, beri skor.
+            if (q.type === 'mcq') {
+                if (selectedAnswer === q.answer) {
+                    score++;
+                }
+            } else if (q.type === 'true_false') {
+                if (selectedAnswer === q.answer) {
+                    score++;
+                }
+            }
+
+            // Pindah ke pertanyaan berikutnya
+            moveToNextQuestion();
+        }
+
+        function moveToNextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+        
+        function showResults() {
+            quizSection.classList.add('hidden');
+            resultSection.classList.remove('hidden');
+            
+            finalScoreText.textContent = `Skor Anda: ${score} dari ${questions.length - 5}`; // Hitung hanya soal MCQ dan True/False
+
+            // Menampilkan jawaban esai untuk review manual
+            let essayReviewHTML = '<strong>Jawaban Esai Anda:</strong><br>';
+            questions.forEach((q, index) => {
+                if (q.type === 'essay') {
+                    const userAnswer = userAnswers[index] || 'Tidak ada jawaban';
+                    essayReviewHTML += `<p><strong>Soal ${index + 1}:</strong> ${q.question}<br><strong>Jawaban Anda:</strong> ${userAnswer}</p><br>`;
+                }
+            });
+            essayReviewText.innerHTML = essayReviewHTML;
+            essayReviewText.classList.remove('hidden');
+        }
+
+        nextButton.addEventListener('click', () => {
+            const q = questions[currentQuestionIndex];
+            if (q.type === 'essay') {
+                const answer = essayAnswerTextarea.value;
+                userAnswers[currentQuestionIndex] = answer;
+            } else if (userAnswers[currentQuestionIndex] === undefined) {
+                 showMessage('Pilih jawaban terlebih dahulu!');
+                 return;
+            }
+            moveToNextQuestion();
+        });
+
+        prevButton.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        });
+
+        retryButton.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            loginSection.classList.remove('hidden');
+            resultSection.classList.add('hidden');
+            quizSection.classList.add('hidden');
+            nameInput.value = '';
+        });
+
+        loginForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            userName = nameInput.value.trim();
+            if (userName) {
+                loginSection.classList.add('hidden');
+                quizSection.classList.remove('hidden');
+                showQuestion();
+            } else {
+                showMessage('Nama tidak boleh kosong.', 'error');
+            }
+        });
+
+    });
+</script>
+
+</body>
+</html>
